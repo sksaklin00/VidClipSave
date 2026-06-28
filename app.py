@@ -1,4 +1,5 @@
 import ipaddress
+import base64
 import os
 import socket
 import time
@@ -15,6 +16,10 @@ from pydantic import BaseModel
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MEDIA_EXTENSIONS = (".mp4", ".webm", ".mov", ".m4v", ".mp3", ".m4a")
 PLATFORM_HOSTS = ("youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch")
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+)
 
 app = FastAPI()
 
@@ -94,6 +99,44 @@ def format_for_quality(quality):
     return "best[ext=mp4][acodec!=none]/best[ext=mp4]/best"
 
 
+def cookies_file_path():
+    raw_cookies = os.environ.get("YTDLP_COOKIES")
+    b64_cookies = os.environ.get("YTDLP_COOKIES_B64")
+    if not raw_cookies and not b64_cookies:
+        return None
+
+    try:
+        cookie_text = raw_cookies or base64.b64decode(b64_cookies).decode("utf-8")
+        path = "/tmp/clipsave-cookies.txt"
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(cookie_text)
+        return path
+    except Exception:
+        return None
+
+
+def friendly_download_error(exc):
+    text = str(exc)
+    lower = text.lower()
+    if "sign in to confirm" in lower or "not a bot" in lower or "cookies" in lower:
+        return {
+            "ok": False,
+            "message": "YouTube ne server ko bot/sign-in challenge diya. Vercel par is link ke liye cookies required hain.",
+            "detail": "Vercel Environment Variable me YTDLP_COOKIES_B64 add karo, phir redeploy karo. Public/small links cookies ke bina bhi chal sakte hain."
+        }
+    if "private" in lower or "login" in lower or "members-only" in lower:
+        return {
+            "ok": False,
+            "message": "Ye video private/login-required lag raha hai.",
+            "detail": "Sirf apne ya permission wale content ke liye cookies configured backend par try karein."
+        }
+    return {
+        "ok": False,
+        "message": "Download failed. Try a smaller public link, or configure cookies for YouTube restricted links.",
+        "detail": text,
+    }
+
+
 @app.get("/")
 def home():
     return FileResponse(os.path.join(ROOT, "index.html"))
@@ -167,7 +210,7 @@ def download(url: str = Query(...), quality: str = "best"):
 
 def stream_direct(raw_url):
     try:
-        request = Request(raw_url, headers={"User-Agent": "ClipSave/1.0"})
+        request = Request(raw_url, headers={"User-Agent": DEFAULT_USER_AGENT})
         upstream = urlopen(request, timeout=25)
         filename = safe_filename(raw_url)
 
@@ -203,7 +246,19 @@ def download_platform(raw_url, quality):
         "no_warnings": True,
         "cachedir": False,
         "socket_timeout": 20,
+        "http_headers": {
+            "User-Agent": DEFAULT_USER_AGENT,
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "web"]
+            }
+        },
     }
+    cookiefile = cookies_file_path()
+    if cookiefile:
+        options["cookiefile"] = cookiefile
 
     try:
         with YoutubeDL(options) as downloader:
@@ -234,8 +289,4 @@ def download_platform(raw_url, quality):
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
     except Exception as exc:
-        return JSONResponse({
-            "ok": False,
-            "message": "Vercel backend download failed. Try a smaller public link; large/private videos may exceed serverless limits.",
-            "detail": str(exc),
-        }, status_code=502)
+        return JSONResponse(friendly_download_error(exc), status_code=502)

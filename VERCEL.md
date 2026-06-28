@@ -13,7 +13,6 @@ Deploy the full project folder to Vercel. The backend should show connected beca
 Upload the contents of this package, including:
 
 ```text
-api/
 app.py
 index.html
 styles.css
@@ -40,3 +39,31 @@ It should return:
 - Small public videos and direct MP4 links should work best.
 - Large videos, private/login-required links, or links requiring cookies can fail.
 - Vercel usually does not provide system `ffmpeg`, so the API chooses single-file formats where possible.
+
+## YouTube Bot / Sign-In Error Fix
+
+If YouTube says:
+
+```text
+Sign in to confirm you're not a bot
+```
+
+then the Vercel server IP is being challenged by YouTube. Add cookies:
+
+1. Export your own YouTube cookies as Netscape `cookies.txt`.
+2. Convert it to Base64.
+3. In Vercel, open:
+
+```text
+Project Settings > Environment Variables
+```
+
+4. Add:
+
+```text
+YTDLP_COOKIES_B64=<base64 cookies.txt content>
+```
+
+5. Redeploy.
+
+Keep cookies private. Do not put cookies in code or share them publicly.

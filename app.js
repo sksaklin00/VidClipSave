@@ -215,7 +215,7 @@ async function checkBackend() {
   } catch {
     backendCard.classList.add("error");
     backendTitle.textContent = "Backend not connected";
-    backendText.textContent = "Netlify me BACKEND_URL set karein, ya Python backend server run karein.";
+    backendText.textContent = "Vercel Python backend build/run nahi ho raha. Full project deploy karein, sirf static drop nahi.";
   }
 }
 
