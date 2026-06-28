@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ClipSave - Video Downloader</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar" aria-label="Primary">
+        <a class="brand" href="#" aria-label="ClipSave home">
+          <span class="brand-mark">CS</span>
+          <span>ClipSave</span>
+        </a>
+        <nav class="nav-links" aria-label="Supported platforms">
+          <a href="#tool">Downloader</a>
+          <a href="#formats">Formats</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </header>
+
+      <section class="workspace" id="tool">
+        <div class="download-panel" aria-labelledby="page-title">
+          <div class="title-row">
+            <div>
+              <p class="eyebrow">Backend powered downloader</p>
+              <h1 id="page-title">Video Downloader</h1>
+            </div>
+            <span class="status-pill" id="networkStatus">Ready</span>
+          </div>
+
+          <div class="backend-card" id="backendCard">
+            <span class="pulse"></span>
+            <div>
+              <strong id="backendTitle">Checking backend</strong>
+              <p id="backendText">Connecting to local API...</p>
+            </div>
+          </div>
+
+          <form class="url-form" id="downloadForm">
+            <label for="videoUrl">Paste video URL</label>
+            <div class="input-row">
+              <input id="videoUrl" name="videoUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" required>
+              <button type="submit" class="primary-button">
+                <span aria-hidden="true">↓</span>
+                Fetch
+              </button>
+            </div>
+            <p class="helper">Apne video, public direct media links, ya permission wale content ke liye use karein.</p>
+          </form>
+
+          <div class="platform-tabs" role="tablist" aria-label="Choose platform">
+            <button class="platform-tab active" type="button" data-platform="youtube" role="tab" aria-selected="true">
+              <span class="dot youtube"></span>
+              YouTube
+            </button>
+            <button class="platform-tab" type="button" data-platform="instagram" role="tab" aria-selected="false">
+              <span class="dot instagram"></span>
+              Instagram
+            </button>
+            <button class="platform-tab" type="button" data-platform="facebook" role="tab" aria-selected="false">
+              <span class="dot facebook"></span>
+              Facebook
+            </button>
+          </div>
+
+          <div class="options-grid" id="formats">
+            <label class="option-card selected">
+              <input type="radio" name="quality" value="1080p MP4" checked>
+              <span class="option-title">1080p MP4</span>
+              <span class="option-meta">HD video</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="quality" value="720p MP4">
+              <span class="option-title">720p MP4</span>
+              <span class="option-meta">Fast save</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="quality" value="Audio MP3">
+              <span class="option-title">Audio MP3</span>
+              <span class="option-meta">Audio only</span>
+            </label>
+          </div>
+
+          <div class="result-box" id="resultBox" hidden>
+            <div>
+              <p class="result-label">Download prepared</p>
+              <strong id="resultTitle">Sample video</strong>
+              <span id="resultMeta">1080p MP4</span>
+            </div>
+            <div class="result-actions">
+              <button type="button" class="icon-button" id="copyBtn" aria-label="Copy prepared link" title="Copy prepared link">⧉</button>
+              <button type="button" class="download-button" id="saveBtn">Download</button>
+            </div>
+          </div>
+
+          <div class="notice-box" id="noticeBox" hidden></div>
+        </div>
+
+        <aside class="preview-panel" aria-label="Video preview">
+          <div class="preview-heading">
+            <span>Live Preview</span>
+            <strong id="previewPlatform">YouTube</strong>
+          </div>
+          <div class="phone-frame">
+            <div class="phone-screen" id="phoneScreen">
+              <div class="visual-header">
+                <span></span>
+                <span></span>
+              </div>
+              <div class="play-card">
+                <div class="play-button">▶</div>
+              </div>
+              <div class="visual-lines">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+          <div class="metrics">
+            <div>
+              <strong>3</strong>
+              <span>Platforms</span>
+            </div>
+            <div>
+              <strong>MP4</strong>
+              <span>Video</span>
+            </div>
+            <div>
+              <strong>MP3</strong>
+              <span>Audio</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="details">
+        <article>
+          <h2>How it works</h2>
+          <p>Paste a link, choose a format, and the connected local backend prepares a real download route. Direct MP4/WebM/MP3 links work without extra tools.</p>
+        </article>
+        <article id="faq">
+          <h2>Platform links</h2>
+          <p>YouTube, Instagram, and Facebook extraction needs yt-dlp installed locally. Download only your own content or content you are allowed to save.</p>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
